@@ -24,7 +24,7 @@
                     <a href="#academics">Academic</a>
                     <a href="#blogs">Blog</a>
                     <a href="#Gallery">Gallery</a>
-                    <button class="btn btn-university">Sign In</button>
+                    <button class="btn btn-university"><a href="../HTML/SignIn.htm">Sign In</a></button>
                 </nav>
             </div>
         </div>
@@ -340,6 +340,92 @@
                 </div>
             </div>
         </section>
+        <!-- Footer -->
+    <footer id="contact" class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <!-- University Info -->
+                <div class="footer-section">
+                    <div class="footer-logo">
+                        <div class="footer-logo-icon">
+                            <span>U</span>
+                        </div>
+                        <div class="footer-logo-text">
+                            <h3>Excellence University</h3>
+                            <p>Est. 1885</p>
+                        </div>
+                    </div>
+                    <p>Empowering minds, advancing knowledge, and shaping the leaders of tomorrow through excellence in education and research.</p>
+                    <div class="social-links">
+                        <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#academics">Academics</a></li>
+                        <li><a href="#admissions">Admissions</a></li>
+                        <li><a href="#campus">Campus Life</a></li>
+                        <li><a href="#research">Research</a></li>
+                        <li><a href="#alumni">Alumni</a></li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul>
+                        <li><a href="#">Student Portal</a></li>
+                        <li><a href="#">Faculty Directory</a></li>
+                        <li><a href="#">Library</a></li>
+                        <li><a href="#">Career Services</a></li>
+                        <li><a href="#">IT Support</a></li>
+                        <li><a href="#">Emergency Info</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact Info -->
+                <div class="footer-section">
+                    <h4>Contact Us</h4>
+                    <div class="contact-info">
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <p>123 University Avenue<br>Academic City, AC 12345<br>United States</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <p>(555) 123-4567</p>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <p>info@excellence.edu</p>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary btn-contact">Contact Admissions</button>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2024 Excellence University. All rights reserved.</p>
+                <div class="footer-links">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Accessibility</a>
+                </div>
+            </div>
+        </div>
+    </footer>
         
     </main>
     <script>
@@ -445,8 +531,15 @@ function filterEvents(category) {
 function loadBlogPosts() {
     // DATABASE INTEGRATION: Replace this with your database query
     // Example: fetch('/api/blog-posts').then(response => response.json()).then(posts => renderBlogPosts(posts));
-    
+    function loadBlogPosts() {
+    fetch('/getBlogPosts.php')
+        .then(response => response.json())
+        .then(posts => renderBlogPosts(posts))
+        .catch(error => console.error('Error loading blog posts:', error));
+}
+
     // Sample data for demonstration
+    /* 
     const samplePosts = [
         {
             id: 1,
@@ -468,17 +561,39 @@ function loadBlogPosts() {
             content: "New scholarship opportunities are now available for undergraduate and graduate students.",
             image: "/university-rector-profile.png",
             date: "2024-01-08"
+        },
+        {
+            id: 3,
+            author: "Dean Lisa Rodriguez",
+            content: "New scholarship opportunities are now available for undergraduate and graduate students.",
+            image: "/university-rector-profile.png",
+            date: "2024-01-08"
+        },
+        {
+            id: 3,
+            author: "Dean Lisa Rodriguez",
+            content: "New scholarship opportunities are now available for undergraduate and graduate students.",
+            image: "/university-rector-profile.png",
+            date: "2024-01-08"
         }
-    ];
+    ]; */
     
-    renderBlogPosts(samplePosts);
+    // renderBlogPosts(samplePosts);
 }
 
 function saveBlogPost(postData) {
-    // DATABASE INTEGRATION: Replace this with your database insert/update
-    console.log('Saving blog post:', postData);
-    loadBlogPosts(); // Reload posts
+    fetch('/saveBlogPost.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(postData)
+    })
+    .then(response => response.json())
+    .then(result => {
+        console.log(result);
+        loadBlogPosts();
+    });
 }
+
 
 function deleteBlogPost(postId) {
     // DATABASE INTEGRATION: Replace this with your database delete
@@ -513,7 +628,7 @@ function loadNewsPosts() {
         }
     ];
     
-    renderNewsPosts(sampleNews);
+    // renderNewsPosts(sampleNews);
 }
 
 function saveNewsPost(newsData) {
@@ -534,6 +649,7 @@ function loadEvents() {
     // Example: fetch('/api/events').then(response => response.json()).then(events => renderEvents(events));
     
     // Sample data for demonstration
+    /*
     const sampleEvents = [
         {
             id: 1,
@@ -585,9 +701,9 @@ function loadEvents() {
             category: "cultural",
             description: "Celebrate diversity with performances, food, and cultural exhibitions from around the world."
         }
-    ];
+    ]; */
     
-    renderEvents(sampleEvents);
+    // renderEvents(sampleEvents);
 }
 
 function saveEvent(eventData) {
