@@ -1,158 +1,178 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>University Sign In</title>
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background-color: #063970;
-        }
-        
-        .signIn-container {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        
-        .signIn-box {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            text-align: center;
-            width: 300px;
-            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
-        }
-        
-        .avatar {
-            width: 80px;
-            height: 80px;
-            background-color: #f0f0f0;
-            border-radius: 50%;
-            margin: 0 auto 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-        }
-        
-        .avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-        
-        h2 {
-            margin-bottom: 20px;
-            color: #333;
-            font-weight: 600;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-            text-align: left;
-        }
-        
-        form input {
-            width: 100%;
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-            box-sizing: border-box;
-            transition: all 0.3s;
-        }
-        
-        form input:focus {
-            border-color: #063970;
-            outline: none;
-            box-shadow: 0 0 5px rgba(6, 57, 112, 0.3);
-        }
-        
-        .error-message {
-            color: #d32f2f;
-            font-size: 12px;
-            margin-top: 5px;
-            display: block;
-            min-height: 14px;
-        }
-        
-        form button {
-            width: 100%;
-            padding: 12px;
-            background-color: #063970;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.3s;
-            margin-top: 10px;
-        }
-        
-        form button:hover {
-            background-color: #052b5a;
-        }
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background-color: #063970;
+      }
+
+      .signIn-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+
+      .signIn-box {
+        background: white;
+        padding: 30px;
+        border-radius: 10px;
+        text-align: center;
+        width: 300px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .avatar {
+        width: 80px;
+        height: 80px;
+        background-color: #f0f0f0;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+      }
+
+      .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      h2 {
+        margin-bottom: 20px;
+        color: #333;
+        font-weight: 600;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+        text-align: left;
+      }
+
+      form input {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: all 0.3s;
+      }
+
+      form input:focus {
+        border-color: #063970;
+        outline: none;
+        box-shadow: 0 0 5px rgba(6, 57, 112, 0.3);
+      }
+
+      .error-message {
+        color: #d32f2f;
+        font-size: 12px;
+        margin-top: 5px;
+        display: block;
+        min-height: 14px;
+      }
+
+      form button {
+        width: 100%;
+        padding: 12px;
+        background-color: #063970;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+        margin-top: 10px;
+      }
+
+      form button:hover {
+        background-color: #052b5a;
+      }
     </style>
-</head>
+  </head>
 
-<body>
+  <body>
     <div class="signIn-container">
-        <div class="signIn-box">
-            <div class="avatar">
-                <img src="Icon.png" alt="University Logo">
-            </div>
-            <h2>Sign In</h2>
-            <form id="loginForm" novalidate>
-                <div class="form-group">
-                    <input type="text" id="username" placeholder="Username" required>
-                    <small class="error-message" id="usernameError"></small>
-                </div>
-
-                <div class="form-group">
-                    <input type="password" id="password" placeholder="Password" required>
-                    <small class="error-message" id="passwordError"></small>
-                </div>
-
-                <button type="submit">Sign In</button>
-            </form>
+      <div class="signIn-box">
+        <div class="avatar">
+          <img src="../Img/Icon.png" alt="University Logo" />
         </div>
+        <h2>Sign In</h2>
+        <form id="loginForm" method="POST" action="login.php" novalidate>
+          <div class="form-group">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="Student ID or admin"
+              required
+            />
+            <small class="error-message" id="usernameError"></small>
+          </div>
+
+          <div class="form-group">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Password"
+              required
+            />
+            <small class="error-message" id="passwordError"></small>
+          </div>
+
+          <button type="submit">Sign In</button>
+          <small class="error-message" id="serverError"></small>
+        </form>
+      </div>
     </div>
 
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function(e) {
+      (function () {
+        const form = document.getElementById("loginForm");
+        const usernameEl = document.getElementById("username");
+        const passwordEl = document.getElementById("password");
+        const usernameError = document.getElementById("usernameError");
+        const passwordError = document.getElementById("passwordError");
+        const serverError = document.getElementById("serverError");
+
+        function getQueryParam(param) {
+          const params = new URLSearchParams(window.location.search);
+          return params.get(param);
+        }
+
+        const hadError = getQueryParam("error");
+        if (hadError) {
+          serverError.textContent = "Invalid username or password.";
+        }
+
+        form.addEventListener("submit", function (e) {
+          // client-side validation before letting PHP handle auth
+          usernameError.textContent = "";
+          passwordError.textContent = "";
+          serverError.textContent = "";
+          let isValid = true;
+          if (!usernameEl.value.trim()) {
             e.preventDefault();
-
-            const username = document.getElementById('username').value.trim();
-            const password = document.getElementById('password').value.trim();
-
-            const usernameError = document.getElementById('usernameError');
-            const passwordError = document.getElementById('passwordError');
-
-            usernameError.textContent = '';
-            passwordError.textContent = '';
-
-            let isValid = true;
-
-            if (!username) {
-                usernameError.textContent = 'This field is required ';
-                isValid = false;
-            }
-
-            if (!password) {
-                passwordError.textContent = 'This field is required';
-                isValid = false;
-            }
-
-            if (isValid) {
-                alert('Login successful! (This would submit to PHP/MySQL)');
-            }
+            usernameError.textContent = "This field is required";
+            isValid = false;
+          }
+          if (!passwordEl.value.trim()) {
+            e.preventDefault();
+            passwordError.textContent = "This field is required";
+            isValid = false;
+          }
+          // On valid, allow POST to login.php (no JS login)
         });
+      })();
     </script>
-</body>
-
+  </body>
 </html>

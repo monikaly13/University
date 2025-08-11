@@ -4,8 +4,9 @@ $(document).ready(function() {
 
     $("#saveNews").click(saveNewsItem);
     $("#updateNews").click(updateNewsItem);
-    $("#newsTableBody").on("click", ".edit-btn", editNewsItem);
-    $("#newsTableBody").on("click", ".delete-btn", deleteNewsItem);
+    // Fix: Change selectors to match the button classes in HTML
+    $("#newsTableBody").on("click", ".edit-news-btn", editNewsItem);
+    $("#newsTableBody").on("click", ".delete-news-btn", deleteNewsItem);
 });
 
 let currentEditId = null;
@@ -45,9 +46,12 @@ function updateLastModified() {
 }
 
 function getFormData() {
+    const desc = $("#newsDescription").val().trim();
     return {
         title: $("#newsTitle").val().trim(),
-        description: $("#newsDescription").val().trim()
+        description: desc,
+        content: desc,
+        date: $("#newsDate").val()
     };
 }
 
@@ -70,9 +74,10 @@ function saveNewsItem() {
         id: Date.now().toString(),
         title: newsData.title,
         description: newsData.description,
+        content: newsData.content,
+        date: newsData.date,
         created: new Date().toLocaleString()
     };
-    $(".news-count").text(newsItems.length);
     newsItems.push(newItem);
     saveNewsItems(newsItems);
     loadNewsFromStorage();
@@ -82,13 +87,15 @@ function saveNewsItem() {
 
 function editNewsItem() {
     const row = $(this).closest("tr");
-    const id = row.attr("data-id");
-    const newsItem = getNewsItems().find(item => item.id === id);
+    const index = $(this).data("id");
+    const newsItems = getNewsItems();
+    const newsItem = newsItems[index];
 
     if (newsItem) {
         $("#newsTitle").val(newsItem.title);
-        $("#newsDescription").val(newsItem.description);
-        currentEditId = newsItem.id;
+        $("#newsDescription").val(newsItem.description || newsItem.content || "");
+        $("#newsDate").val(newsItem.date || "");
+        currentEditId = index;
         $("#saveNews").hide();
         $("#updateNews").show();
         $("#newsModal").modal("show");
@@ -96,7 +103,7 @@ function editNewsItem() {
 }
 
 function updateNewsItem() {
-    if (!currentEditId) return;
+    if (currentEditId === null) return;
 
     const newsData = getFormData();
     if (!newsData.title || !newsData.description) {
@@ -105,13 +112,14 @@ function updateNewsItem() {
     }
 
     const newsItems = getNewsItems();
-    const index = newsItems.findIndex(item => item.id === currentEditId);
-
-    if (index !== -1) {
-        newsItems[index] = {
-            ...newsItems[index],
+    if (newsItems[currentEditId]) {
+        newsItems[currentEditId] = {
+            ...newsItems[currentEditId],
             title: newsData.title,
-            description: newsData.description
+            description: newsData.description,
+            content: newsData.content,
+            date: newsData.date,
+            created: newsItems[currentEditId].created || new Date().toLocaleString()
         };
         saveNewsItems(newsItems);
         loadNewsFromStorage();
@@ -122,11 +130,11 @@ function updateNewsItem() {
 
 function deleteNewsItem() {
     const row = $(this).closest("tr");
-    const id = row.attr("data-id");
+    const index = $(this).data("id");
 
     if (confirm("Are you sure you want to delete this news item?")) {
         let newsItems = getNewsItems();
-        newsItems = newsItems.filter(item => item.id !== id);
+        newsItems.splice(index, 1); // Remove item at index
         saveNewsItems(newsItems);
         loadNewsFromStorage();
     }
@@ -138,15 +146,39 @@ function loadNewsFromStorage() {
     tbody.empty();
 
     newsItems.forEach((item, index) => {
+        // Use the admin-input date if available, otherwise fallback to created
+        let displayDate = item.date;
+        if (item.date) {
+            try {
+                const date = new Date(item.date);
+                if (!isNaN(date.getTime())) {
+                    displayDate = date.toLocaleDateString();
+                }
+            } catch (e) {
+                displayDate = item.date;
+            }
+        } else if (item.created) {
+            try {
+                const date = new Date(item.created);
+                if (!isNaN(date.getTime())) {
+                    displayDate = date.toLocaleString();
+                }
+            } catch (e) {
+                displayDate = item.created;
+            }
+        } else {
+            displayDate = new Date().toLocaleString();
+        }
+
         tbody.append(`
             <tr data-id="${item.id}">
                 <td>${index + 1}</td>
-                <td>${item.title}</td>
-                <td>${item.description}</td>
-                <td>${item.created}</td>
+                <td>${item.title || 'Untitled'}</td>
+                <td>${item.description || 'No description'}</td>
+                <td>${displayDate}</td>
                 <td>
-                    <button class="btn btn-warning btn-xs edit-btn">Edit</button>
-                    <button class="btn btn-danger btn-xs delete-btn">Delete</button>
+                    <button class="btn btn-warning btn-xs edit-news-btn" data-id="${index}">Edit</button>
+                    <button class="btn btn-danger btn-xs delete-news-btn" data-id="${index}">Delete</button>
                 </td>
             </tr>
         `);

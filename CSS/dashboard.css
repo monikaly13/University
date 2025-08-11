@@ -26,20 +26,125 @@ body {
     background-color: white;
 }
 
+/* Consistent layout for all admin pages */
+.container-fluid {
+    display: flex;
+    flex-direction: row;
+    min-height: calc(100vh - 70px);
+    padding: 0;
+}
+
+/* Fixed sidebar width for all pages */
+.col-md-3, .col-ms-3 {
+    width: 250px !important;
+    min-width: 250px !important;
+    max-width: 250px !important;
+    background-color: #f8f9fa;
+    padding: 20px;
+    border-right: 1px solid #ddd;
+    flex-shrink: 0;
+}
+
+/* Content area for all pages */
+.col-md-9, .col-ms-9 {
+    flex-grow: 1;
+    padding: 20px;
+    background-color: white;
+    min-width: 0; /* Allow content to shrink */
+}
+
+/* Ensure list-group items in sidebar are consistent */
+.list-group {
+    margin-bottom: 0;
+}
+
+.list-group-item {
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid #ddd;
+    background-color: transparent;
+    color: #333;
+    padding: 12px 15px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: block;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+}
+
+/* Remove any movement on hover that might cause flicker */
+.list-group-item:hover {
+    background-color: #e9ecef;
+    color: #495057;
+    text-decoration: none;
+}
+
+.list-group-item.active {
+    background-color: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.list-group-item.active:hover {
+    background-color: #0056b3;
+    color: white;
+}
+
+/* Ensure links are clickable */
+.list-group-item:focus {
+    outline: 2px solid #007bff;
+    outline-offset: -2px;
+}
+
+/* Icon spacing */
+.list-group-item i {
+    margin-right: 8px;
+    width: 16px;
+    text-align: center;
+}
+
+/* Make sure the entire area is clickable */
+.list-group-item * {
+    pointer-events: none;
+}
+
+.list-group-item {
+    pointer-events: auto;
+}
+
+/* Badge styling */
+.badge {
+    background-color: #6c757d;
+    color: white;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 10px;
+}
+
+.list-group-item.active .badge {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
 /* Optional: Responsive tweaks */
 @media (max-width: 768px) {
-    .dashboard-container {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        overflow-x: auto;
+    .dashboard-container,
+    .container-fluid {
+        flex-direction: column;
     }
 
-    .sidebar {
-        min-width: 200px;
+    .sidebar,
+    .col-md-3, .col-ms-3 {
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        border-right: none;
+        border-bottom: 1px solid #ddd;
     }
 
-    .main-content {
-        min-width: 600px; /* prevent squishing */
+    .main-content,
+    .col-md-9, .col-ms-9 {
+        min-width: 100%;
     }
 }
 
@@ -56,58 +161,98 @@ body {
     margin-bottom: 20px;
 }
 
-
-
 .table-striped>tbody>tr:nth-of-type(odd) {
-    background-color: #f9f9f9;}
+    background-color: #f9f9f9;
+}
 
 *{
     -webkit-box-sizing: border-box;
     -moz-box-sizing: border-box;
     box-sizing: border-box;
 }
-user agent stylesheet
-tr {
-    display: table-row;
-    vertical-align: inherit;
-    unicode-bidi: isolate;
-    border-color: inherit;
+
+/* Button styling improvements */
+.btn-rounded {
+    border-radius: 999px;
+    padding: 6px 14px;
 }
-table {
-    border-spacing: 0;
-    border-collapse: collapse;
+
+/* Ensure consistent table layouts */
+.table-responsive {
+    overflow-x: auto;
 }
-user agent stylesheet
-table {
-    border-collapse: separate;
-    text-indent: initial;
-    border-spacing: 2px;
+
+.table {
+    margin-bottom: 0;
 }
-body {
-    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.42857143;
+
+/* Panel styling consistency */
+.panel-default {
+    border-color: #ddd;
+}
+
+.panel-heading {
+    background-color: #f5f5f5;
+    border-color: #ddd;
     color: #333;
-    background-color: #fff;
 }
-html {
-    font-size: 10px;
-    -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+
+/* Navigation consistency */
+.navbar-brand {
+    font-weight: bold;
 }
-html {
-    font-family: sans-serif;
-    -webkit-text-size-adjust: 100%;
-    -ms-text-size-adjust: 100%;
+
+.navbar-fixed-top {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
-:after, :before {
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    box-sizing: border-box;
+
+/* Additional navigation improvements */
+.sidebar {
+    box-shadow: 2px 0 5px rgba(0,0,0,0.1);
 }
-:after, :before {
-    -webkit-box-sizing: border-box;
-    -moz-box-sizing: border-box;
-    box-sizing: border-box;
+
+.list-group-item {
+    margin-bottom: 2px;
+    border-radius: 4px;
+    border: 1px solid #ddd;
+}
+
+.list-group-item:hover {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-color: #007bff;
+}
+
+.list-group-item.active {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* Ensure proper spacing and alignment */
+.list-group-item i {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.list-group-item .badge {
+    float: right;
+    margin-top: 2px;
+}
+
+/* Ensure Bootstrap navbar container behaves normally (not full-height flex) */
+nav.navbar .container-fluid {
+    display: block;
+    min-height: auto;
+    padding: 0 15px;
+    height: auto;
+}
+
+/* If any other .container-fluid was made flex earlier, limit that to admin layout only */
+/* Legacy rule safeguard: undo flex from generic .container-fluid that could overlay content */
+nav.navbar .container-fluid, .navbar .container-fluid {
+    flex: initial;
+}
+
+.navbar .btn-rounded, .navbar .mab-button-dropdown, .navbar .navbar-btn {
+  margin-right: 16px !important;
 }
 
 

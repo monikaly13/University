@@ -1,119 +1,219 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Admin Dashboard</title>
 
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"
+    />
     <link rel="stylesheet" href="../CSS/dashboard.css" />
-</head>
-<body>
+    <style>
+      .btn-rounded {
+        border-radius: 999px;
+        padding: 6px 14px;
+      }
+    </style>
+    <script>
+      (function () {
+        // Sync cookies to sessionStorage so HTML gating works after PHP login
+        try {
+          var pairs = document.cookie.split(";");
+          var map = {};
+          for (var i = 0; i < pairs.length; i++) {
+            var p = pairs[i].trim();
+            if (!p) continue;
+            var idx = p.indexOf("=");
+            if (idx > -1) {
+              var k = decodeURIComponent(p.slice(0, idx));
+              var v = decodeURIComponent(p.slice(idx + 1));
+              if (typeof v === "string") v = v.replace(/\+/g, " ");
+              map[k] = v;
+            }
+          }
+          if (map.role === "admin") {
+            sessionStorage.setItem("isAdmin", "true");
+            sessionStorage.removeItem("isStudent");
+            if (map.admin_username)
+              sessionStorage.setItem("adminUsername", map.admin_username);
+          } else if (map.role === "student") {
+            sessionStorage.setItem("isStudent", "true");
+            sessionStorage.removeItem("isAdmin");
+            if (map.student_name)
+              sessionStorage.setItem("studentName", map.student_name);
+            if (map.student_id)
+              sessionStorage.setItem("studentId", map.student_id);
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <script>
+      (function () {
+        var isAdmin = sessionStorage.getItem("isAdmin") === "true";
+        if (!isAdmin) {
+          // Students and unauthenticated users are redirected to their area
+          var isStudent = sessionStorage.getItem("isStudent") === "true";
+          window.location.replace(isStudent ? "admin.html" : "SignIn.htm");
+        }
+      })();
+    </script>
+  </head>
+  <body>
     <!-- Navigation -->
     <nav class="navbar navbar-fixed-top">
-        <div class="container-fluid">
-            <div class="navbar-header">
-                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar-collapse">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span><span class="icon-bar"></span><span class="icon-bar"></span>
-                </button>
-                <a class="navbar-brand" href="dashboard.php">Our University</a>
-            </div>
-            <div class="collapse navbar-collapse" id="navbar-collapse">
-                <ul class="nav navbar-nav">
-                    <li class="active"><a href="dashboard.php">Dashboard</a></li>
-                </ul>
-                <ul class="nav navbar-nav navbar-right">
-                    <li class="dropdown">
-                        <button class="btn btn-default navbar-btn dropdown-toggle" data-toggle="dropdown">
-                            <span class="glyphicon glyphicon-user"></span> admin@gmail.com <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu">
-                            <li><a href="dashboard.php">View</a></li>
-                            <li><a href="logout.php">Logout</a></li>
-                        </ul>
-                    </li>
-                </ul>
-            </div>
+      <div class="container-fluid">
+        <div class="navbar-header">
+          <button
+            type="button"
+            class="navbar-toggle collapsed"
+            data-toggle="collapse"
+            data-target="#navbar-collapse"
+          >
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span><span class="icon-bar"></span
+            ><span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand" href="index.html">Our University</a>
         </div>
+        <div class="collapse navbar-collapse" id="navbar-collapse">
+          <ul class="nav navbar-nav">
+            <li class="active"><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+          <ul class="nav navbar-nav navbar-right">
+            <li class="dropdown">
+              <button
+                id="userMenuBtn"
+                class="btn btn-primary btn-rounded navbar-btn dropdown-toggle"
+                data-toggle="dropdown"
+              >
+                <span class="glyphicon glyphicon-user"></span>
+                <span id="currentUser">User</span> <span class="caret"></span>
+              </button>
+              <ul class="dropdown-menu">
+                <li><a href="index.html">View site</a></li>
+                <li><a id="logoutLink" href="logout.php">Logout</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
     </nav>
 
     <!-- Main layout -->
     <div class="dashboard-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="list-group">
-                <a href="dashboard.html" class="list-group-item active">
-                    Dashboards <span class="badge"><span class="glyphicon glyphicon-chevron-right"></span></span>
-                </a>
-                <a href="admin.html" class="list-group-item">Students <span class="badge"></span></a>
-                 <a href="newsfeed.html" class="list-group-item">
-                News Feed
-                <span class="badge news-count">0</span></a>
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="list-group">
+          <a href="dashboard.html" class="list-group-item active">
+            Dashboards
+            <span class="badge"><span class="glyphicon glyphicon-chevron-right"></span></span>
+          </a>
+          <a href="admin.html" class="list-group-item">Students <span class="badge studentNumMenu">0</span></a>
+          <a href="newsfeed.html" class="list-group-item">
+            News Feed
+            <span class="badge news-count">0</span></a>
+          <a href="events.html" class="list-group-item">
+            Events
+            <span class="badge events-count">0</span>
+          </a>
+        </div>
+      </aside>
+
+      <!-- Content -->
+      <main class="main-content">
+        <ol class="breadcrumb">
+          <li>You are in:</li>
+          <li class="active">Dashboard</li>
+        </ol>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="panel panel-default">
+              <div class="panel-heading">Top Students</div>
+              <div class="panel-body">
+                <table class="table table-striped">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Name</th>
+                      <th>Gender</th>
+                      <th>Class</th>
+                      <th>Rank</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>1</td>
+                      <td>Peepoo</td>
+                      <td>Male</td>
+                      <td>3</td>
+                      <td>1</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
-        </aside>
+          </div>
 
-        <!-- Content -->
-        <main class="main-content">
-            <ol class="breadcrumb"><li>You are in:</li><li class="active">Dashboard</li></ol>
-                    
-
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="panel panel-default">
-                        <div class="panel-heading">Top Students</div>
-                        <div class="panel-body">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr><th>#</th><th>Name</th><th>Gender</th><th>Class</th><th>Rank</th></tr>
-                                </thead>
-                                <tbody>
-                                    <tr><td>1</td><td>Peepoo</td><td>Male</td><td>3</td><td>1</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="panel panel-default">
-                        <div class="panel-heading">News Feed</div>
-                        <div class="panel-body">
-                            <table class="table table-striped">
-                                <thead>
-                                    <tr><th>#</th><th>Title</th><th>Description</th></tr>
-                                </thead>
-                                    <tbody id="newsFeedBody">
-           
-                                    </tbody>
-                               
-                            </table>
-                        </div>
-                    </div>
-                </div>
+          <div class="col-md-6">
+            <div class="panel panel-default">
+              <div class="panel-heading">News Feed</div>
+              <div class="panel-body">
+                <table class="table table-striped">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Title</th>
+                      <th>Description</th>
+                    </tr>
+                  </thead>
+                  <tbody id="newsFeedBody"></tbody>
+                </table>
+              </div>
             </div>
-        </main>
+          </div>
+        </div>
+      </main>
     </div>
 
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
     <script src="../JS/newsfeed.js"></script>
-   <!-- Add this right before the closing </body> tag in dashboard.html -->
-<script>
-$(document).ready(function() {
-    // Load and display student data
-    function loadDashboardData() {
-        const students = JSON.parse(localStorage.getItem('students')) || [];
-        $(".sidebar .badge").eq(1).text(students.length);
-        // Sort by rank and filter to only include ranks 1, 2, and 3
-        const topStudents = students
-            .filter(student => ['1', '2', '3'].includes(student.rank))
+    <script>
+      (function () {
+        var isAdmin = sessionStorage.getItem("isAdmin") === "true";
+        var studentName = sessionStorage.getItem("studentName") || "Student";
+        var firstName = studentName.split(" ")[0];
+        var greeting = isAdmin ? "Hello Admin!" : "Hello " + firstName + "!";
+        var el = document.getElementById("currentUser");
+        if (el) el.textContent = greeting;
+        // Let logout link go to logout.php (clears cookies and session)
+      })();
+    </script>
+    <!-- Add this right before the closing </body> tag in dashboard.html -->
+    <script>
+      $(document).ready(function () {
+        // Load and display student data
+        function loadDashboardData() {
+          const students = JSON.parse(localStorage.getItem("students")) || [];
+          const newsItems = JSON.parse(localStorage.getItem("newsItems")) || [];
+          const events = JSON.parse(localStorage.getItem("events")) || [];
+
+          $(".studentNumMenu").text(students.length);
+          $(".news-count").text(newsItems.length);
+          $(".events-count").text(events.length);
+
+          // Sort by rank and filter to only include ranks 1, 2, and 3
+          const topStudents = students
+            .filter((student) => ["1", "2", "3"].includes(student.rank))
             .sort((a, b) => parseInt(a.rank) - parseInt(b.rank));
-        
-        const tbody = $(".panel-body .table tbody").first();
-        tbody.empty();
-        
-        topStudents.forEach((student, index) => {
+
+          const tbody = $(".panel-body .table tbody").first();
+          tbody.empty();
+
+          topStudents.forEach((student, index) => {
             tbody.append(`
                 <tr>
                     <td>${index + 1}</td>
@@ -123,29 +223,29 @@ $(document).ready(function() {
                     <td>${student.rank}</td>
                 </tr>
             `);
-        });
-    }
-    
-    // Initial load
-    loadDashboardData();
-    
-    // Listen for updates from admin page
-    window.addEventListener('storage', function(event) {
-        if (event.key === 'lastUpdate') {
-            loadDashboardData();
+          });
         }
-    });
-});
-</script>
-<script>
-$(document).ready(function() {
-    function loadNewsFeed() {
-        const newsItems = JSON.parse(localStorage.getItem('newsItems')) || [];
-        const newsTbody = $(".panel .table tbody").eq(1); // Get second table's tbody
-        newsTbody.empty();
 
-        // Display all news items (or top 2 if needed)
-        newsItems.forEach((item, index) => {
+        // Initial load
+        loadDashboardData();
+
+        // Listen for updates from admin page and other pages
+        window.addEventListener("storage", function (event) {
+          if (event.key === "lastUpdate" || event.key === "lastNewsUpdate" || event.key === "events") {
+            loadDashboardData();
+          }
+        });
+      });
+    </script>
+    <script>
+      $(document).ready(function () {
+        function loadNewsFeed() {
+          const newsItems = JSON.parse(localStorage.getItem("newsItems")) || [];
+          const newsTbody = $(".panel .table tbody").eq(1); // Get second table's tbody
+          newsTbody.empty();
+
+          // Display all news items (or top 2 if needed)
+          newsItems.forEach((item, index) => {
             newsTbody.append(`
                 <tr>
                     <td>${index + 1}</td>
@@ -153,23 +253,22 @@ $(document).ready(function() {
                     <td>${item.description}</td>
                 </tr>
             `);
-        });
+          });
 
-        // Update sidebar count
-        $(".news-count").text(newsItems.length);
-    }
-
-    // Call it on page load
-    loadNewsFeed();
-
-    // Also listen for news updates from other tabs/pages
-    window.addEventListener('storage', function(event) {
-        if (event.key === 'lastNewsUpdate') {
-            loadNewsFeed();
+          // Update sidebar count
+          $(".news-count").text(newsItems.length);
         }
-    });
-});
-</script>
 
-</body>
+        // Call it on page load
+        loadNewsFeed();
+
+        // Also listen for news updates from other tabs/pages
+        window.addEventListener("storage", function (event) {
+          if (event.key === "lastNewsUpdate") {
+            loadNewsFeed();
+          }
+        });
+      });
+    </script>
+  </body>
 </html>

@@ -1,6 +1,5 @@
 $(document).ready(function () {
-    initializeStorage();
-    loadStudentsFromStorage();
+    loadStudentsFromServer();
 
     $("#save").click(saveStudent);
     $("#update").click(updateStudent);
@@ -11,31 +10,6 @@ $(document).ready(function () {
 });
 
 let currentEditId = null;
-
-function initializeStorage() {
-    if (!localStorage.getItem('students')) {
-        const sampleData = [{
-            id: "123456",
-            fname: "Pee",
-            lname: "Poo",
-            gender: "Male",
-            address: "Phnom Penh",
-            class: "2",
-            rank: "1"
-        }];
-        localStorage.setItem('students', JSON.stringify(sampleData));
-        localStorage.setItem('lastUpdate', Date.now());
-    }
-}
-
-function getStudents() {
-    return JSON.parse(localStorage.getItem('students')) || [];
-}
-
-function saveStudents(students) {
-    localStorage.setItem('students', JSON.stringify(students));
-    localStorage.setItem('lastUpdate', Date.now());
-}
 
 function getFormData() {
     return {
@@ -67,39 +41,38 @@ function resetForm() {
 function saveStudent() {
     const student = getFormData();
     if (!validateStudent(student)) return;
-
-    const students = getStudents();
-    if (students.some(s => s.id === student.id)) {
-        alert("Student ID already exists!");
-        return;
-    }
-
-    students.push(student);
-    saveStudents(students);
-    loadStudentsFromStorage();
-    resetForm();
-    $("#myform").modal("hide");
+    $.ajax({
+        url: "../students_api.php",
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({ action: "create", ...student }),
+        success: function () {
+            loadStudentsFromServer();
+            resetForm();
+            $("#myform").modal("hide");
+        },
+        error: function (xhr) {
+            alert("Failed to save student: " + (xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : xhr.statusText));
+        }
+    });
 }
 
 function editStudent() {
     const row = $(this).closest("tr");
     const id = row.attr("data-id");
-    const student = getStudents().find(s => s.id === id);
+    // Read values from table cells to populate form
+    $("input[name='id']").val(row.find("td").eq(1).text());
+    $("input[name='fname']").val(row.find("td").eq(2).text());
+    $("input[name='lname']").val(row.find("td").eq(3).text());
+    $("#gender").val(row.find("td").eq(4).text());
+    $("textarea[name='address']").val(row.find("td").eq(5).text());
+    $("#class").val(row.find("td").eq(6).text());
+    $("input[name='rank']").val(row.find("td").eq(7).text());
 
-    if (student) {
-        $("input[name='id']").val(student.id);
-        $("input[name='fname']").val(student.fname);
-        $("input[name='lname']").val(student.lname);
-        $("#gender").val(student.gender);
-        $("textarea[name='address']").val(student.address);
-        $("#class").val(student.class);
-        $("input[name='rank']").val(student.rank);
-
-        currentEditId = student.id;
-        $("#save").hide();
-        $("#update").show();
-        $("#myform").modal("show");
-    }
+    currentEditId = id;
+    $("#save").hide();
+    $("#update").show();
+    $("#myform").modal("show");
 }
 
 function updateStudent() {
@@ -108,23 +81,20 @@ function updateStudent() {
     const student = getFormData();
     if (!validateStudent(student)) return;
 
-    const students = getStudents();
-    const index = students.findIndex(s => s.id === currentEditId);
-    if (index === -1) {
-        alert("Student not found!");
-        return;
-    }
-
-    if (student.id !== currentEditId && students.some(s => s.id === student.id)) {
-        alert("New ID already exists!");
-        return;
-    }
-
-    students[index] = student;
-    saveStudents(students);
-    loadStudentsFromStorage();
-    resetForm();
-    $("#myform").modal("hide");
+    $.ajax({
+        url: "../students_api.php",
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({ action: "update", originalId: currentEditId, ...student }),
+        success: function () {
+            loadStudentsFromServer();
+            resetForm();
+            $("#myform").modal("hide");
+        },
+        error: function (xhr) {
+            alert("Failed to update student: " + (xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : xhr.statusText));
+        }
+    });
 }
 
 function deleteStudent() {
@@ -133,35 +103,50 @@ function deleteStudent() {
 
     if (!confirm("Are you sure you want to delete this student?")) return;
 
-    let students = getStudents();
-    students = students.filter(s => s.id !== id);
-    saveStudents(students);
-    loadStudentsFromStorage();
+    $.ajax({
+        url: "../students_api.php",
+        method: "POST",
+        contentType: "application/json",
+        data: JSON.stringify({ action: "delete", id }),
+        success: function () {
+            loadStudentsFromServer();
+        },
+        error: function (xhr) {
+            alert("Failed to delete student: " + (xhr.responseJSON && xhr.responseJSON.error ? xhr.responseJSON.error : xhr.statusText));
+        }
+    });
 }
 
-function loadStudentsFromStorage() {
-    const students = getStudents();
-    const tbody = $("#studentTableBody");
-    tbody.empty();
-
-    students.forEach((student, index) => {
-        tbody.append(`
-            <tr data-id="${student.id}">
-                <td>${index + 1}</td>
-                <td>${student.id}</td>
-                <td>${student.fname}</td>
-                <td>${student.lname}</td>
-                <td>${student.gender}</td>
-                <td>${student.address}</td>
-                <td>${student.class}</td>
-                <td>${student.rank}</td>
-                <td>
-                    <button class="btn btn-warning btn-xs edit-btn">Edit</button>
-                    <button class="btn btn-danger btn-xs delete-btn">Delete</button>
-                </td>
-            </tr>
-        `);
+function loadStudentsFromServer() {
+    $.ajax({
+        url: "../students_api.php",
+        method: "GET",
+        dataType: "json",
+        success: function (students) {
+            const tbody = $("#studentTableBody");
+            tbody.empty();
+            students.forEach((student, index) => {
+                tbody.append(`
+                    <tr data-id="${student.id}">
+                        <td>${index + 1}</td>
+                        <td>${student.id}</td>
+                        <td>${student.fname}</td>
+                        <td>${student.lname}</td>
+                        <td>${student.gender || ''}</td>
+                        <td>${student.address || ''}</td>
+                        <td>${student.class || ''}</td>
+                        <td>${student.student_rank || ''}</td>
+                        <td>
+                            <button class="btn btn-warning btn-xs edit-btn">Edit</button>
+                            <button class="btn btn-danger btn-xs delete-btn">Delete</button>
+                        </td>
+                    </tr>
+                `);
+            });
+            $(".number_student, .studentNumMenu").text(students.length);
+        },
+        error: function (xhr) {
+            console.error('Failed to load students', xhr);
+        }
     });
-
-    $(".number_student, .studentNumMenu").text(students.length);
 }

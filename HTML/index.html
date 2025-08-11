@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link rel="stylesheet" href="../CSS/style.css">
 </head>
 <body>
@@ -228,12 +229,34 @@
                         <!-- Blog Feed -->
                         <div class="content-card">
                             <div class="card-header">
-                                <h3>Latest Updates</h3>
-                                <button class="view-all-btn">View All</button>
+                                <h3>Professors' Blog</h3>
                             </div>
                             <div class="card-content">
-                                <div id="blog-posts" class="blog-posts">
-                                    <!-- DATABASE INTEGRATION POINT: Blog posts will be loaded here -->
+                                <div class="professor-list">
+                                    <div class="professor-card">
+                                        <img src="https://hscrb.harvard.edu/wp-content/uploads/2019/05/WHITED_Jessica_chalkboard_1440x824-786x450.png" alt="Dr. Sarah Johnson" class="profile-image">
+                                        <div class="professor-info">
+                                            <h4>Dr. Sarah Johnson</h4>
+                                            <p class="professor-date">2024-01-15</p>
+                                            <p>Welcome to the new academic year! We're excited to announce new research opportunities and partnerships.</p>
+                                        </div>
+                                    </div>
+                                    <div class="professor-card">
+                                        <img src="https://i.ytimg.com/vi/qbzmIfQYDRU/maxresdefault.jpg" alt="Prof. Michael Chen" class="profile-image">
+                                        <div class="professor-info">
+                                            <h4>Prof. Michael Chen</h4>
+                                            <p class="professor-date">2024-01-10</p>
+                                            <p>Congratulations to our students who successfully completed their international exchange programs.</p>
+                                        </div>
+                                    </div>
+                                    <div class="professor-card">
+                                        <img src="https://ca-times.brightspotcdn.com/dims4/default/95258ff/2147483647/strip/true/crop/4000x3075+0+0/resize/1200x923!/quality/75/?url=https:%2F%2Fcalifornia-times-brightspot.s3.amazonaws.com%2Fb7%2F52%2F1cee9f504205b90038bfd5089169%2F75th-annual-tony-awards-arrivals-02223.jpg" alt="Dean Lisa Rodriguez" class="profile-image">
+                                        <div class="professor-info">
+                                            <h4>Dean Lisa Rodriguez</h4>
+                                            <p class="professor-date">2024-01-08</p>
+                                            <p>New scholarship opportunities are now available for undergraduate and graduate students.</p>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -348,10 +371,10 @@
                 <div class="footer-section">
                     <div class="footer-logo">
                         <div class="footer-logo-icon">
-                            <span>U</span>
+                            <span>PIU</span>
                         </div>
                         <div class="footer-logo-text">
-                            <h3>Excellence University</h3>
+                            <h3>Paragon University</h3>
                             <p>Est. 1885</p>
                         </div>
                     </div>
@@ -431,13 +454,21 @@
     <script>
         // Initialize the website
 document.addEventListener('DOMContentLoaded', function() {
-    loadBlogPosts();
-    loadNewsPosts();
-    loadEvents();
+    loadLatestUpdates();  // Load latest updates from newsfeed
+    loadNewsPosts();      // Load campus news from newsfeed
+    loadEvents();         // Load upcoming events
     setupForms();
     setupNavigation();
     setupAdminPanel();
     setupEventFilters();
+    
+    // Listen for newsfeed updates
+    window.addEventListener('storage', function(event) {
+        if (event.key === 'lastNewsUpdate') {
+            loadLatestUpdates();
+            loadNewsPosts();
+        }
+    });
 });
 
 // Navigation Setup
@@ -528,7 +559,7 @@ function filterEvents(category) {
 // ===========================================
 
 // BLOG FUNCTIONS - Replace these with your database calls
-function loadBlogPosts() {
+/* function loadBlogPosts() {
     // DATABASE INTEGRATION: Replace this with your database query
     // Example: fetch('/api/blog-posts').then(response => response.json()).then(posts => renderBlogPosts(posts));
     function loadBlogPosts() {
@@ -539,7 +570,7 @@ function loadBlogPosts() {
 }
 
     // Sample data for demonstration
-    /* 
+    
     const samplePosts = [
         {
             id: 1,
@@ -568,18 +599,11 @@ function loadBlogPosts() {
             content: "New scholarship opportunities are now available for undergraduate and graduate students.",
             image: "/university-rector-profile.png",
             date: "2024-01-08"
-        },
-        {
-            id: 3,
-            author: "Dean Lisa Rodriguez",
-            content: "New scholarship opportunities are now available for undergraduate and graduate students.",
-            image: "/university-rector-profile.png",
-            date: "2024-01-08"
         }
-    ]; */
+    ]; 
     
-    // renderBlogPosts(samplePosts);
-}
+    renderBlogPosts(samplePosts);
+}*/
 
 function saveBlogPost(postData) {
     fetch('/saveBlogPost.php', {
@@ -601,109 +625,172 @@ function deleteBlogPost(postId) {
     loadBlogPosts(); // Reload posts
 }
 
-// NEWS FUNCTIONS - Replace these with your database calls
+// NEWS FUNCTIONS - Load from localStorage newsfeed data
 function loadNewsPosts() {
-    // DATABASE INTEGRATION: Replace this with your database query
-    // Example: fetch('/api/news').then(response => response.json()).then(news => renderNewsPosts(news));
+    // Load news items from localStorage (same as newsfeed.html)
+    const newsItems = JSON.parse(localStorage.getItem("newsItems")) || [];
     
-    // Sample data for demonstration
-    const sampleNews = [
-        {
-            id: 1,
-            title: "New Research Center Opening",
-            content: "The state-of-the-art AI Research Center will open its doors next month, featuring cutting-edge laboratories and collaborative spaces.",
-            date: "2025-08-15T10:00:00"
-        },
-        {
-            id: 2,
-            title: "International Partnership Announced",
-            content: "Excellence University partners with leading institutions in Europe and Asia to expand global learning opportunities.",
-            date: "2025-08-12T14:30:00"
-        },
-        {
-            id: 3,
-            title: "Student Achievement Awards",
-            content: "Celebrating outstanding academic and research achievements of our students in various disciplines.",
-            date: "2025-08-10T09:15:00"
-        }
-    ];
+    // If no news items exist, create some sample data
+    if (newsItems.length === 0) {
+        const sampleNews = [
+            {
+                id: 1,
+                title: "New Research Center Opening",
+                content: "The state-of-the-art AI Research Center will open its doors next month, featuring cutting-edge laboratories and collaborative spaces.",
+                date: "2025-08-15T10:00:00"
+            },
+            {
+                id: 2,
+                title: "International Partnership Announced",
+                content: "Excellence University partners with leading institutions in Europe and Asia to expand global learning opportunities.",
+                date: "2025-08-12T14:30:00"
+            },
+            {
+                id: 3,
+                title: "Student Achievement Awards",
+                content: "Celebrating outstanding academic and research achievements of our students in various disciplines.",
+                date: "2025-08-10T09:15:00"
+            }
+        ];
+        
+        // Save sample data to localStorage
+        localStorage.setItem("newsItems", JSON.stringify(sampleNews));
+        renderNewsPosts(sampleNews);
+    } else {
+        renderNewsPosts(newsItems);
+    }
+}
+
+function renderNewsPosts(newsItems) {
+    const newsContainer = document.getElementById('news-posts');
+    if (!newsContainer) return;
     
-    // renderNewsPosts(sampleNews);
+    newsContainer.innerHTML = '';
+    
+    // Show latest 3 news items
+    const latestNews = newsItems.slice(0, 3);
+    
+    latestNews.forEach((news, index) => {
+        const newsElement = document.createElement('div');
+        newsElement.className = 'news-item';
+        newsElement.innerHTML = `
+            <div class="news-content">
+                <h4>${news.title}</h4>
+                <p>${news.content}</p>
+                <div class="news-meta">
+                    <span class="news-date">${formatDate(news.date)}</span>
+                </div>
+            </div>
+        `;
+        newsContainer.appendChild(newsElement);
+    });
+    
+    // Update the "View All" button to link to newsfeed
+    const newsViewAllBtn = newsContainer.parentElement.querySelector('.view-all-btn');
+    if (newsViewAllBtn) {
+        newsViewAllBtn.onclick = function() {
+            window.location.href = 'HTML/newsfeed.html';
+        };
+    }
 }
 
-function saveNewsPost(newsData) {
-    // DATABASE INTEGRATION: Replace this with your database insert/update
-    console.log('Saving news post:', newsData);
-    loadNewsPosts(); // Reload news
+// LATEST UPDATES - Load from localStorage newsfeed data (most recent)
+function loadLatestUpdates() {
+    const newsItems = JSON.parse(localStorage.getItem("newsItems")) || [];
+    const latestUpdatesContainer = document.getElementById('blog-posts');
+    if (!latestUpdatesContainer) return;
+    
+    latestUpdatesContainer.innerHTML = '';
+    
+    // Show latest 2 updates (most recent news items)
+    const latestUpdates = newsItems.slice(0, 2);
+    
+    latestUpdates.forEach((update, index) => {
+        const updateElement = document.createElement('div');
+        updateElement.className = 'blog-item';
+        updateElement.innerHTML = `
+            <div class="blog-content">
+                <h4>${update.title}</h4>
+                <p>${update.content}</p>
+                <div class="blog-meta">
+                    <span class="blog-date">${formatDate(update.date)}</span>
+                </div>
+            </div>
+        `;
+        latestUpdatesContainer.appendChild(updateElement);
+    });
+    
+    // Update the "View All" button to link to newsfeed
+    const updatesViewAllBtn = latestUpdatesContainer.parentElement.querySelector('.view-all-btn');
+    if (updatesViewAllBtn) {
+        updatesViewAllBtn.onclick = function() {
+            window.location.href = 'HTML/newsfeed.html';
+        };
+    }
 }
 
-function deleteNewsPost(newsId) {
-    // DATABASE INTEGRATION: Replace this with your database delete
-    console.log('Deleting news post:', newsId);
-    loadNewsPosts(); // Reload news
+// BLOG POSTS - Load from localStorage (for backward compatibility)
+function loadBlogPosts() {
+    // This function now just calls loadLatestUpdates for consistency
+    loadLatestUpdates();
 }
 
-// EVENTS FUNCTIONS - Replace these with your database calls
+// UPCOMING EVENTS - Load from localStorage events data
 function loadEvents() {
-    // DATABASE INTEGRATION: Replace this with your database query
-    // Example: fetch('/api/events').then(response => response.json()).then(events => renderEvents(events));
+    // Load events from localStorage
+    let events = JSON.parse(localStorage.getItem("events")) || [];
     
-    // Sample data for demonstration
-    /*
-    const sampleEvents = [
-        {
-            id: 1,
-            title: "Academic Excellence Webinar: How to prepare yourself for Graduate Studies",
-            date: "2025-08-07",
-            time: "7:00 PM - 8:30 PM",
-            location: "Virtual - Zoom",
-            image: "/webinar-event.png",
-            category: "academic",
-            description: "Join our expert panel discussion on graduate school preparation, application strategies, and career planning."
-        },
-        {
-            id: 2,
-            title: "Inter-University Football Championship",
-            date: "2025-08-04",
-            time: "6:00 PM - 8:00 PM",
-            location: "University Sports Complex",
-            image: "/football-match.png",
-            category: "sports",
-            description: "Cheer for our university team in the annual inter-university football championship finals."
-        },
-        {
-            id: 3,
-            title: "International College Fair 2025",
-            date: "2025-08-15",
-            time: "9:00 AM - 5:00 PM",
-            location: "Main Campus Auditorium",
-            image: "/college-fair.png",
-            category: "academic",
-            description: "Explore study abroad opportunities and meet representatives from partner universities worldwide."
-        },
-        {
-            id: 4,
-            title: "Business & Finance Forum 2.0",
-            date: "2025-08-20",
-            time: "2:00 PM - 6:00 PM",
-            location: "Conference Center",
-            image: "/baf-forum.png",
-            category: "academic",
-            description: "Network with industry leaders and gain insights into the latest trends in business and finance."
-        },
-        {
-            id: 5,
-            title: "Cultural Festival 2025",
-            date: "2025-08-25",
-            time: "10:00 AM - 8:00 PM",
-            location: "Campus Grounds",
-            image: "/webinar-event.png",
-            category: "cultural",
-            description: "Celebrate diversity with performances, food, and cultural exhibitions from around the world."
-        }
-    ]; */
+    // If no events exist, create some sample data
+    if (events.length === 0) {
+        const sampleEvents = [
+            {
+                id: 1,
+                title: "Academic Excellence Webinar: How to prepare yourself for Graduate Studies",
+                date: "2025-08-07",
+                time: "7:00 PM - 8:30 PM",
+                location: "Virtual - Zoom",
+                image: "/webinar-event.png",
+                category: "academic",
+                description: "Join our expert panel discussion on graduate school preparation, application strategies, and career planning."
+            },
+            {
+                id: 2,
+                title: "Inter-University Football Championship",
+                date: "2025-08-04",
+                time: "6:00 PM - 8:00 PM",
+                location: "University Sports Complex",
+                image: "/football-match.png",
+                category: "sports",
+                description: "Cheer for our university team in the annual inter-university football championship finals."
+            },
+            {
+                id: 3,
+                title: "International College Fair 2025",
+                date: "2025-08-15",
+                time: "9:00 AM - 5:00 PM",
+                location: "Main Campus Auditorium",
+                image: "/college-fair.png",
+                category: "academic",
+                description: "Explore study abroad opportunities and meet representatives from partner universities worldwide."
+            },
+            {
+                id: 4,
+                title: "Business & Finance Forum 2.0",
+                date: "2025-08-20",
+                time: "2:00 PM - 6:00 PM",
+                location: "Conference Center",
+                image: "/baf-forum.png",
+                category: "academic",
+                description: "Network with industry leaders and gain insights into the latest trends in business and finance."
+            }
+        ]; 
+        
+        // Save sample data to localStorage
+        localStorage.setItem("events", JSON.stringify(sampleEvents));
+        events = sampleEvents;
+    }
     
-    // renderEvents(sampleEvents);
+    renderEvents(events);
 }
 
 function saveEvent(eventData) {
@@ -945,8 +1032,99 @@ function clearEventForm() {
 // ===========================================
 
 function formatDate(dateString) {
-    const date = new Date(dateString);
-    return date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+    if (!dateString) return '';
+    
+    try {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+        });
+    } catch (e) {
+        return dateString;
+    }
+}
+
+
+
+function saveNewsPost(newsData) {
+    // Save to localStorage (same as newsfeed.html)
+    const newsItems = JSON.parse(localStorage.getItem("newsItems")) || [];
+    newsItems.push(newsData);
+    localStorage.setItem("newsItems", JSON.stringify(newsItems));
+    
+    // Trigger storage event for other pages
+    localStorage.setItem("lastNewsUpdate", Date.now());
+    
+    loadNewsPosts(); // Reload news
+}
+
+function deleteNewsPost(newsId) {
+    // Delete from localStorage (same as newsfeed.html)
+    const newsItems = JSON.parse(localStorage.getItem("newsItems")) || [];
+    const filteredNews = newsItems.filter(news => news.id !== newsId);
+    localStorage.setItem("newsItems", JSON.stringify(filteredNews));
+    
+    // Trigger storage event for other pages
+    localStorage.setItem("lastNewsUpdate", Date.now());
+    
+    loadNewsPosts(); // Reload news
+}
+
+function saveEvent(eventData) {
+    // Save to localStorage
+    const events = JSON.parse(localStorage.getItem("events")) || [];
+    events.push(eventData);
+    localStorage.setItem("events", JSON.stringify(events));
+    
+    loadEvents(); // Reload events
+}
+
+function deleteEvent(eventId) {
+    // Delete from localStorage
+    const events = JSON.parse(localStorage.getItem("events")) || [];
+    const filteredEvents = events.filter(event => event.id !== eventId);
+    localStorage.setItem("events", JSON.stringify(filteredEvents));
+    
+    loadEvents(); // Reload events
+}
+
+function renderEvents(events) {
+    const eventsContainer = document.querySelector('.events-main');
+    if (!eventsContainer) return;
+    
+    eventsContainer.innerHTML = '';
+    
+    events.forEach((event, index) => {
+        const eventElement = document.createElement('div');
+        eventElement.className = 'event-card';
+        eventElement.innerHTML = `
+            <div class="event-image">
+                <img src="${event.image}" alt="${event.title}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjVGNUY1Ii8+Cjx0ZXh0IHg9IjE1MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5OTk5OTkiIHRleHQtYW5jaG9yPSJtaWRkbGUiPkV2ZW50IEltYWdlPC90ZXh0Pgo8L3N2Zz4K'">
+            </div>
+            <div class="event-content">
+                <div class="event-category ${event.category}">${event.category}</div>
+                <h3>${event.title}</h3>
+                <p>${event.description}</p>
+                <div class="event-meta">
+                    <div class="event-date">
+                        <i class="fas fa-calendar"></i>
+                        <span>${event.date}</span>
+                    </div>
+                    <div class="event-time">
+                        <i class="fas fa-clock"></i>
+                        <span>${event.time}</span>
+                    </div>
+                    <div class="event-location">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>${event.location}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+        eventsContainer.appendChild(eventElement);
+    });
 }
 
 // Smooth scrolling for anchor links
