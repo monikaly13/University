@@ -18,6 +18,14 @@ $pdo->exec(
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8'
 );
 
+// Check if student_rank column exists, if not add it
+try {
+    $pdo->query('SELECT student_rank FROM students LIMIT 1');
+} catch (PDOException $e) {
+    // Column doesn't exist, add it
+    $pdo->exec('ALTER TABLE students ADD COLUMN student_rank VARCHAR(10) AFTER class');
+}
+
 // Helper to read JSON body
 function read_json_body() {
     $raw = file_get_contents('php://input');
@@ -44,13 +52,13 @@ try {
         $isAdmin = isset($_SESSION['admin_username']) || (isset($_COOKIE['role']) && $_COOKIE['role'] === 'admin');
         $isStudent = isset($_SESSION['student_id']) || (isset($_COOKIE['role']) && $_COOKIE['role'] === 'student');
         if ($isAdmin) {
-            $stmt = $pdo->query('SELECT id, fname, lname, gender, address, class, student_rank as rank FROM students ORDER BY id ASC');
+            $stmt = $pdo->query('SELECT id, fname, lname, gender, address, class, student_rank FROM students ORDER BY id ASC');
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
             echo json_encode($rows);
             exit;
         } elseif ($isStudent) {
             $studentId = isset($_SESSION['student_id']) ? $_SESSION['student_id'] : (isset($_COOKIE['student_id']) ? $_COOKIE['student_id'] : '');
-            $stmt = $pdo->prepare('SELECT id, fname, lname, gender, address, class, student_rank as rank FROM students WHERE id = ? LIMIT 1');
+            $stmt = $pdo->prepare('SELECT id, fname, lname, gender, address, class, student_rank FROM students WHERE id = ? LIMIT 1');
             $stmt->execute([$studentId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             echo json_encode($row ? [$row] : []);
@@ -76,7 +84,7 @@ try {
                 isset($data['gender']) ? (string)$data['gender'] : null,
                 isset($data['address']) ? (string)$data['address'] : null,
                 isset($data['class']) ? (string)$data['class'] : null,
-                isset($data['rank']) ? (string)$data['rank'] : null,
+                isset($data['student_rank']) ? (string)$data['student_rank'] : null,
             ]);
             echo json_encode(['status' => 'ok']);
             exit;
@@ -91,7 +99,7 @@ try {
                 isset($data['gender']) ? (string)$data['gender'] : null,
                 isset($data['address']) ? (string)$data['address'] : null,
                 isset($data['class']) ? (string)$data['class'] : null,
-                isset($data['rank']) ? (string)$data['rank'] : null,
+                isset($data['student_rank']) ? (string)$data['student_rank'] : null,
                 trim((string)$data['originalId']),
             ]);
             echo json_encode(['status' => 'ok']);

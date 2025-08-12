@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Admin</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" />
+  <link rel="stylesheet" type="text/css" href="../CSS/dashboard.css" />
+  <style>
+    .btn-rounded {
+      border-radius: 999px;
+      padding: 6px 14px;
+    }
+    #dropdownMenu, #currentUser {
+      margin-right: 16px !important;
+    }
+  </style>
+  <script>
+    (function () {
+      // Sync cookies to sessionStorage so HTML gating works after PHP login
+      try {
+        var pairs = document.cookie.split(";");
+        var map = {};
+        for (var i = 0; i < pairs.length; i++) {
+          var p = pairs[i].trim();
+          if (!p) continue;
+          var idx = p.indexOf("=");
+          if (idx > -1) {
+            var k = decodeURIComponent(p.slice(0, idx));
+            var v = decodeURIComponent(p.slice(idx + 1));
+            if (typeof v === "string") v = v.replace(/\+/g, " ");
+            map[k] = v;
+          }
+        }
+        if (map.role === "admin") {
+          sessionStorage.setItem("isAdmin", "true");
+          sessionStorage.removeItem("isStudent");
+          if (map.admin_username)
+            sessionStorage.setItem("adminUsername", map.admin_username);
+        } else if (map.role === "student") {
+          sessionStorage.setItem("isStudent", "true");
+          sessionStorage.removeItem("isAdmin");
+          if (map.student_name)
+            sessionStorage.setItem("studentName", map.student_name);
+          if (map.student_id)
+            sessionStorage.setItem("studentId", map.student_id);
+        }
+      } catch (e) { }
+    })();
+  </script>
+  <script>
+    (function () {
+      var isAdmin = sessionStorage.getItem("isAdmin") === "true";
+      var isStudent = sessionStorage.getItem("isStudent") === "true";
+      if (!isAdmin && !isStudent) {
+        window.location.replace("SignIn.htm");
+      }
+    })();
+  </script>
+</head>
+
+<head>
+  <title>Admin</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" />
+  <link rel="stylesheet" type="text/css" href="../CSS/dashboard.css" />
+</head>
+
+<body>
+  
+  <nav class="navbar navbar-default navbar-fixed-top">
+    <div class="container-fluid">
+      <div class="navbar-header">
+        <button type="button" id="mab-float-left" class="navbar-toggle collapsed" data-toggle="collapsed"
+          data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
+          <span class="sr-only">Toggle navigation</span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+          <span class="icon-bar"></span>
+        </button>
+        <a class="navbar-brand" href="index.html">Our University</a>
+      </div>
+      <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+        <ul class="nav navbar-nav navbar-right">
+          <div class="dropdown">
+            <button class="btn btn-primary btn-rounded mab-button-dropdown" role="button" id="dropdownMenu"
+              data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+              <span class="glyphicon glyphicon-user"></span>
+              <span id="currentUser">User</span>
+              <span class="caret"></span>
+            </button>
+            <ul class="dropdown-menu">
+              <li>
+                <a href="index.html" target="_blank">View site</a>
+              </li>
+              <li>
+                <a id="logoutLink" href="logout.php">Logout</a>
+              </li>
+            </ul>
+          </div>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <div class="list-group">
+        <a id="linkDashboard" href="dashboard.html" class="list-group-item">
+          Dashboard
+          <span class="badge"><span class="glyphicon glyphicon-chevron-right"> </span></span>
+        </a>
+        <a id="linkStudents" href="admin.html" class="list-group-item active">
+          Students
+          <span class="badge studentNumMenu">0</span>
+        </a>
+        <a id="linkNewsfeed" href="newsfeed.html" class="list-group-item">
+          News Feed
+          <span class="badge news-count">0</span>
+        </a>
+        <a id="linkEvents" href="events.html" class="list-group-item">
+          Events
+          <span class="badge events-count">0</span>
+        </a>
+      </div>
+    </aside>
+    <main class="main-content">
+      <ol class="breadcrumb">
+        <li>You are in:</li>
+        <li class="active">Students</li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="newsfeed.html">Newsfeed</a></li>
+      </ol>
+      <div class="panel panel-default">
+        <div class="panel-heading">
+          <ul class="list-group mab-panel-list-group">
+            <li class="list-group-item mab-panel-list-group-item">
+              <span class="badge">
+                Total:
+                <span class="number_student">2</span>
+              </span>
+              Students
+            </li>
+          </ul>
+        </div>
+        <div class="panel-body">
+          <button class="btn btn-info" data-toggle="modal" data-target="#myform" id="show">
+            Add new
+          </button>
+          <div class="modal fade" id="myform">
+            <div class="modal-dialog">
+              <div class="modal-content">
+                <div class="modal-header">
+                  <button type="button" class="close" data-dismiss="modal" aria-label="close">
+                    <span class="glyphicon glyphicon-remove-circle"></span>
+                  </button>
+                  <h3>Student Information</h3>
+                </div>
+                <div class="modal-body">
+                  <form name="myform">
+                    <div class="form-group">
+                      <div class="row">
+                        <div class="col-md-3">ID Card</div>
+                        <div class="col-md-9">
+                          <input type="text" class="form-control" name="id" />
+                        </div>
+                      </div>
+                      <div class="row mab-marginpadding">
+                        <div class="col-md-3">First Name</div>
+                        <div class="col-md-9">
+                          <input type="text" class="form-control" name="fname" />
+                        </div>
+                      </div>
+                      <div class="row mab-marginpadding">
+                        <div class="col-md-3">Last Name</div>
+                        <div class="col-md-9">
+                          <input type="text" class="form-control" name="lname" />
+                        </div>
+                      </div>
+                      <div class="row mab-marginpadding">
+                        <div class="col-md-3">Gender</div>
+                        <div class="col-md-9">
+                          <select class="form-control" id="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="row mab-marginpadding">
+                        <div class="col-md-3">Address</div>
+                        <div class="col-md-9">
+                          <textarea class="form-control" name="address"></textarea>
+                        </div>
+                      </div>
+                      <div class="row mab-marginpadding">
+                        <div class="col-md-3">Class</div>
+                        <div class="col-md-9">
+                          <select class="form-control" id="class">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="row mab-marginpadding">
+                        <div class="col-md-3">Rank</div>
+                        <div class="col-md-9">
+                          <input type="text" class="form-control" name="rank" />
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </div>
+                <div class="modal-footer">
+                  <button class="btn btn-default" data-dismiss="modal">
+                    Close
+                  </button>
+                  <button class="btn btn-success" id="save">Save</button>
+                  <button class="btn btn-info" id="update">Update</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <table class="table table-striped table-responsive" id="tblnewsfeed">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ID Card</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Gender</th>
+                <th>Address</th>
+                <th>Class</th>
+                <th>Rank</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentTableBody">
+              <tr>
+                <td>1</td>
+                <td>123456</td>
+                <td>Pee</td>
+                <td>Poo</td>
+                <td>Male</td>
+                <td>phnom penh</td>
+                <td>12</td>
+                <td>1</td>
+                <td>
+                  <button class="btn btn-primary btn-xs edit-btn">
+                    Edit
+                  </button>
+                  <button class="btn btn-default btn-xs delete-btn">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+  <script src="../JS/students.js"></script>
+  <script>
+    (function () {
+      // If student logged in, hide add/update/delete capabilities
+      var isAdmin = sessionStorage.getItem("isAdmin") === "true";
+      if (!isAdmin) {
+        document.addEventListener("DOMContentLoaded", function () {
+          // Hide dashboard link for students so they only see student/newsfeed
+          var dash = document.getElementById("linkDashboard");
+          if (dash) dash.style.display = "none";
+          var addBtn = document.getElementById("show");
+          if (addBtn) addBtn.style.display = "none";
+          var actionHeader = Array.from(document.querySelectorAll("th")).find(
+            (th) => th.textContent.trim().toLowerCase() === "action"
+          );
+          if (actionHeader) actionHeader.style.display = "none";
+          var style = document.createElement("style");
+          style.textContent = "#studentTableBody td:last-child{display:none}";
+          document.head.appendChild(style);
+        });
+      }
+    })();
+  </script>
+  <script>
+    (function () {
+      var isAdmin = sessionStorage.getItem("isAdmin") === "true";
+      var isStudent = sessionStorage.getItem("isStudent") === "true";
+      // Hide sidebar tabs for students as early as possible
+      if (isStudent && !isAdmin) {
+        var hideIds = ["linkDashboard", "linkNewsfeed", "linkEvents"];
+        hideIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.style.display = "none";
+        });
+      }
+      // Also fallback in DOMContentLoaded in case elements are not yet available
+      document.addEventListener("DOMContentLoaded", function () {
+        if (isStudent && !isAdmin) {
+          var hideIds = ["linkDashboard", "linkNewsfeed", "linkEvents"];
+          hideIds.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.style.display = "none";
+          });
+        }
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      var isAdmin = sessionStorage.getItem("isAdmin") === "true";
+      var studentName = sessionStorage.getItem("studentName") || "Student";
+      var greeting = isAdmin ? "Hello Admin!" : "Hello " + studentName + "!";
+      var el = document.getElementById("currentUser");
+      if (el) el.textContent = greeting;
+      // Logout now handled via link to logout.php
+    })();
+  </script>
+  <script>
+    $(document).ready(function () {
+      function updateCounts() {
+        const newsItems = JSON.parse(localStorage.getItem('newsItems')) || [];
+        const events = JSON.parse(localStorage.getItem('events')) || [];
+        $('.news-count').text(newsItems.length);
+        $('.events-count').text(events.length);
+      }
+      updateCounts();
+      window.addEventListener('storage', function (event) {
+        if (event.key === 'lastNewsUpdate' || event.key === 'events') {
+          updateCounts();
+        }
+      });
+    });
+  </script>
+  <script>
+    function loadBlogPosts() {
+      fetch("get_blog_posts.php")
+        .then((response) => response.json())
+        .then((posts) => renderBlogPosts(posts))
+        .catch((error) => console.error("Error loading blog posts:", error));
+    }
+
+    function saveBlogPost(postData) {
+      fetch("save_blog_post.php", {
+        method: "POST",
+        body: JSON.stringify(postData),
+        headers: { "Content-Type": "application/json" },
+      })
+        .then(() => loadBlogPosts())
+        .catch((error) => console.error("Error saving blog post:", error));
+    }
+
+    function deleteBlogPost(postId) {
+      fetch("delete_blog_post.php?id=" + postId, { method: "GET" })
+        .then(() => loadBlogPosts())
+        .catch((error) => console.error("Error deleting blog post:", error));
+    }
+  </script>
+</body>
+
+</html>

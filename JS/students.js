@@ -19,7 +19,7 @@ function getFormData() {
         gender: $("#gender").val(),
         address: $("textarea[name='address']").val().trim(),
         class: $("#class").val(),
-        rank: $("input[name='rank']").val().trim()
+        student_rank: $("input[name='rank']").val().trim()
     };
 }
 
@@ -27,7 +27,7 @@ function validateStudent(student) {
     if (!student.id) { alert("ID is required"); return false; }
     if (!student.fname) { alert("First name is required"); return false; }
     if (!student.lname) { alert("Last name is required"); return false; }
-    if (!student.rank) { alert("Rank is required"); return false; }
+    if (!student.student_rank) { alert("Rank is required"); return false; }
     return true;
 }
 

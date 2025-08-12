@@ -29,6 +29,14 @@ $pdo->exec(
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8'
 );
 
+// Check if student_rank column exists, if not add it
+try {
+    $pdo->query('SELECT student_rank FROM students LIMIT 1');
+} catch (PDOException $e) {
+    // Column doesn't exist, add it
+    $pdo->exec('ALTER TABLE students ADD COLUMN student_rank VARCHAR(10) AFTER class');
+}
+
 // Seed default admin if missing
 $stmt = $pdo->prepare('SELECT COUNT(*) FROM admins WHERE username = ?');
 $stmt->execute(['admin']);
